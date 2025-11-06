@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - app_network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://ahmed:ahmed123@db:5432/calorie_tracker
+    depends_on:
+      - db
+    networks:
+      - app_network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 1G
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ahmed
+      POSTGRES_PASSWORD: ahmed123
+      POSTGRES_DB: calorie_tracker
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app_network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+# ============================
+# Volumes (لحفظ البيانات)
+# ============================
+volumes:
+  db_data:
+
+# ============================
+# Network مخصصة للتطبيق كله
+# ============================
+networks:
+  app_network:
+    driver: bridge
